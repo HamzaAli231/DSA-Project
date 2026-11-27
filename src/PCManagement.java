@@ -2,6 +2,12 @@ package src;
 import java.util.Scanner; 
 public class PCManagement {
     public void managePCs() {
+        String PCName;
+        int PCID;
+        String PCSpecs;
+        String PCType;
+        String PCStatus;
+        double HourlyRate;
         Scanner sc = new Scanner(System.in);
         int choice;
         do{
@@ -15,7 +21,6 @@ public class PCManagement {
             choice = sc.nextInt();
         }while(choice!=5);{
         }
-        
     }
     
 }
