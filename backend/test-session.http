@@ -1,0 +1,11 @@
+
+
+
+POST http://localhost:8080/api/payments
+Content-Type: application/json
+
+{
+    "sessionId": 1,
+    "amount": 200,
+    "paymentMethod": "CASH"
+}

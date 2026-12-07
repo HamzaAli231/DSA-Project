@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b12" />
+  <title>LEVEL ZER0 | Gaming Cafe Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="LEVEL ZER0 home"><span class="brand-mark">LZ</span><span><b>LEVEL ZER<span class="accent">0</span></b><small>GAMING LOUNGE</small></span></a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav id="mainNav">
+        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span> Dashboard</button>
+        <button class="nav-item" data-page="customers"><span class="nav-icon">♙</span> Customers</button>
+        <button class="nav-item" data-page="stations"><span class="nav-icon">▣</span> Gaming Stations</button>
+        <button class="nav-item" data-page="pcs"><span class="nav-icon">▤</span> PC Management</button>
+        <button class="nav-item" data-page="ps5"><span class="nav-icon">◈</span> PS5 Management</button>
+        <button class="nav-item" data-page="sessions"><span class="nav-icon">◷</span> Sessions</button>
+        <button class="nav-item" data-page="payments"><span class="nav-icon">＄</span> Payments</button>
+        <button class="nav-item" data-page="staff"><span class="nav-icon">♟</span> Staff</button>
+        <button class="nav-item" data-page="queue"><span class="nav-icon">☷</span> Waiting Queue</button>
+        <button class="nav-item" data-page="reports"><span class="nav-icon">▥</span> Reports</button>
+      </nav>
+      <div class="sidebar-bottom"><div class="online-dot"></div><span>API CONNECTION</span><b id="connectionLabel">CHECKING</b><button id="settingsButton" class="settings-link">⚙ Settings</button></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
+        <div><div class="eyebrow">GAMING CAFE MANAGEMENT</div><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="topbar-right"><span class="live-pill"><i></i> SYSTEM LIVE</span><div class="avatar">AD</div><div class="user-meta"><b>Administrator</b><small>Control Center</small></div></div>
+      </header>
+
+      <section class="page-content" id="pageContent">
+        <div class="loading-state">INITIALIZING LEVEL ZER0...</div>
+      </section>
+      <footer class="footer"><span>LEVEL ZER<span class="accent">0</span></span><span>PLAY HARD. MANAGE SMART.</span><span id="clock"></span></footer>
+    </main>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <dialog id="recordDialog" class="record-dialog"><form id="recordForm" method="dialog"><div class="dialog-head"><div><span class="eyebrow">RECORD MANAGEMENT</span><h2 id="dialogTitle">Add record</h2></div><button type="button" class="icon-button" id="closeDialog">✕</button></div><div id="formFields" class="form-grid"></div><div class="dialog-actions"><button type="button" class="button ghost" id="cancelDialog">Cancel</button><button type="submit" class="button primary" id="saveRecord">Save Record <span>↗</span></button></div></form></dialog>
+  <dialog id="settingsDialog" class="record-dialog"><form method="dialog"><div class="dialog-head"><div><span class="eyebrow">CONNECTION</span><h2>Backend settings</h2></div><button type="button" class="icon-button" id="closeSettings">✕</button></div><label class="field full"><span>API Base URL</span><input id="apiBaseInput" value="http://localhost:8080/api" /></label><p class="helper-text">Spring Boot backend ko running rakho. Default port 8080 hai.</p><div class="dialog-actions"><button type="button" class="button ghost" id="testConnection">Test connection</button><button type="button" class="button primary" id="saveSettings">Save</button></div></form></dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
