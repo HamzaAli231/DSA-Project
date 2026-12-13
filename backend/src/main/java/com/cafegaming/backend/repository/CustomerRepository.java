@@ -50,6 +50,27 @@ public class CustomerRepository {
     }
 
 
+
+    public Optional<Customer> findByEmail(String email) {
+        String sql = "SELECT * FROM CUSTOMERS WHERE CUSTOMER_EMAIL = ?";
+        List<Customer> result = jdbcTemplate.query(sql, customerRowMapper, email);
+        return result.stream().findFirst();
+    }
+
+    public String findPasswordHashByEmail(String email) {
+        List<String> result = jdbcTemplate.query(
+            "SELECT CUSTOMER_PASSWORD FROM CUSTOMERS WHERE CUSTOMER_EMAIL = ?",
+            (rs, rowNum) -> rs.getString(1), email);
+        return result.isEmpty() ? null : result.get(0);
+    }
+
+    public int saveRegistered(Customer customer, String passwordHash) {
+        return jdbcTemplate.update(
+            "INSERT INTO CUSTOMERS (CUSTOMER_NAME, CUSTOMER_PHONE, CUSTOMER_EMAIL, CUSTOMER_PASSWORD) VALUES (?, ?, ?, ?)",
+            customer.getCustomerName(), customer.getCustomerPhone(),
+            customer.getCustomerEmail(), passwordHash);
+    }
+
     // Get all customers
     public List<Customer> findAll() {
         String sql = "SELECT * FROM CUSTOMERS ORDER BY CUSTOMER_ID";

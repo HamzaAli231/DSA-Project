@@ -3,6 +3,7 @@ package com.cafegaming.backend.controller;
 
 import com.cafegaming.backend.model.Staff;
 import com.cafegaming.backend.service.StaffService;
+import com.cafegaming.backend.auth.RoleGuard;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,14 +18,17 @@ import java.util.Map;
 public class StaffController {
 
     private final StaffService staffService;
+    private final RoleGuard roleGuard;
 
-    public StaffController(StaffService staffService) {
+    public StaffController(StaffService staffService, RoleGuard roleGuard) {
         this.staffService = staffService;
+        this.roleGuard = roleGuard;
     }
 
     // Get all staff
     @GetMapping
     public ResponseEntity<List<Map<String, Object>>> getAllStaff() {
+        roleGuard.require("ADMIN");
 
         List<Map<String, Object>> result =
                 staffService.getAllStaff()
@@ -40,6 +44,7 @@ public class StaffController {
     public ResponseEntity<Map<String, Object>> getStaffById(
             @PathVariable Long id) {
 
+        roleGuard.require("ADMIN");
         Staff staff = staffService.getStaffById(id);
 
         return ResponseEntity.ok(safeResponse(staff));
@@ -48,6 +53,7 @@ public class StaffController {
     // Add staff
     @PostMapping
     public ResponseEntity<String> addStaff(@RequestBody Staff staff) {
+        roleGuard.require("ADMIN");
 
         staffService.addStaff(staff);
 
@@ -60,6 +66,7 @@ public class StaffController {
             @PathVariable Long id,
             @RequestBody Staff staff) {
 
+        roleGuard.require("ADMIN");
         staffService.updateStaff(id, staff);
 
         return ResponseEntity.ok("Staff updated successfully");
@@ -69,6 +76,8 @@ public class StaffController {
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteStaff(
             @PathVariable Long id) {
+
+        roleGuard.require("ADMIN");
 
         staffService.deleteStaff(id);
 

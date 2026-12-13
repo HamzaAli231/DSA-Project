@@ -3,53 +3,66 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090b12" />
-  <title>LEVEL ZER0 | Gaming Cafe Management</title>
+  <meta name="theme-color" content="#050b13" />
+  <title>LEVEL ZER0 | Gaming Operations</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#dashboard" aria-label="LEVEL ZER0 home"><span class="brand-mark">LZ</span><span><b>LEVEL ZER<span class="accent">0</span></b><small>GAMING LOUNGE</small></span></a>
-      <div class="nav-label">WORKSPACE</div>
-      <nav id="mainNav">
-        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span> Dashboard</button>
-        <button class="nav-item" data-page="customers"><span class="nav-icon">♙</span> Customers</button>
-        <button class="nav-item" data-page="stations"><span class="nav-icon">▣</span> Gaming Stations</button>
-        <button class="nav-item" data-page="pcs"><span class="nav-icon">▤</span> PC Management</button>
-        <button class="nav-item" data-page="ps5"><span class="nav-icon">◈</span> PS5 Management</button>
-        <button class="nav-item" data-page="sessions"><span class="nav-icon">◷</span> Sessions</button>
-        <button class="nav-item" data-page="payments"><span class="nav-icon">＄</span> Payments</button>
-        <button class="nav-item" data-page="staff"><span class="nav-icon">♟</span> Staff</button>
-        <button class="nav-item" data-page="queue"><span class="nav-icon">☷</span> Waiting Queue</button>
-        <button class="nav-item" data-page="reports"><span class="nav-icon">▥</span> Reports</button>
-      </nav>
-      <div class="sidebar-bottom"><div class="online-dot"></div><span>API CONNECTION</span><b id="connectionLabel">CHECKING</b><button id="settingsButton" class="settings-link">⚙ Settings</button></div>
-    </aside>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand"><span class="brand-symbol"><span>△</span><span>○</span><span>×</span><span>□</span></span><div><b>LEVEL ZER<span>0</span></b><small>GAMING OPERATIONS SYSTEM</small></div></div>
+      <div class="eyebrow">ACCESS TERMINAL / SECURE LOGIN</div>
+      <h1 id="authTitle">Welcome back</h1><p id="authSubtitle">Sign in to continue to LEVEL ZER0.</p>
+      <div id="authError" class="error-banner hidden"></div>
+      <form id="loginForm" class="auth-form">
+        <label class="field"><span>Email address</span><input id="loginEmail" type="email" autocomplete="username" required placeholder="name@example.com"></label>
+        <label class="field"><span>Password</span><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter password"></label>
+        <button class="button primary auth-submit" type="submit">SIGN IN <span>↗</span></button>
+      </form>
+      <form id="registerForm" class="auth-form hidden">
+        <label class="field"><span>Full name</span><input id="registerName" required placeholder="Your full name"></label>
+        <label class="field"><span>Phone</span><input id="registerPhone" required placeholder="03xxxxxxxxx"></label>
+        <label class="field"><span>Email address</span><input id="registerEmail" type="email" required placeholder="name@example.com"></label>
+        <label class="field"><span>Password (minimum 8 characters)</span><input id="registerPassword" type="password" minlength="8" required placeholder="Create password"></label>
+        <button class="button primary auth-submit" type="submit">CREATE CUSTOMER ACCOUNT <span>↗</span></button>
+      </form>
+      <div class="auth-switch"><span id="switchText">New customer?</span> <button id="switchAuth" type="button">Create an account</button></div>
+      <div class="auth-foot">ADMIN & STAFF ACCOUNTS ARE CREATED BY ADMINISTRATOR</div>
+      <button id="openApiSettings" class="settings-link auth-settings" type="button">⚙ Backend connection</button>
+    </div>
+  </section>
 
+  <div id="application" class="app-shell hidden">
+    <header class="site-header">
+      <a class="brand" href="#dashboard" aria-label="LEVEL ZER0 home"><span class="brand-symbol"><span>△</span><span>○</span><span>×</span><span>□</span></span><span class="brand-copy"><b>LEVEL ZER<span>0</span></b><small id="brandRole">ADMIN CONTROL / 001</small></span></a>
+      <div class="header-center"><span class="system-kicker"><i></i> OPERATIONS NETWORK</span><span class="header-divider"></span><span class="system-state">CONTROL ROOM <b>ONLINE</b></span></div>
+      <div class="header-actions"><span class="live-pill"><i></i> LIVE SYSTEM</span><div class="avatar" id="userAvatar">AD</div><div class="user-meta"><b id="userName">Administrator</b><small id="userRole">ADMIN</small></div><button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button><button class="button ghost small" id="logoutButton">Logout</button></div>
+    </header>
+    <nav class="top-nav" id="mainNav" aria-label="Main navigation"><div class="nav-intro"><span class="nav-overline">WORKSPACE</span><span class="nav-line"></span></div>
+      <button class="nav-item active" data-page="dashboard"><span class="nav-symbol">△</span> Overview</button>
+      <button class="nav-item" data-page="customers"><span class="nav-symbol">○</span> Customers</button>
+      <button class="nav-item" data-page="stations"><span class="nav-symbol">□</span> Stations</button>
+      <button class="nav-item" data-page="pcs"><span class="nav-symbol">×</span> PC Systems</button>
+      <button class="nav-item" data-page="ps5"><span class="nav-symbol">△</span> PS5</button>
+      <button class="nav-item" data-page="sessions"><span class="nav-symbol">○</span> Sessions</button>
+      <button class="nav-item" data-page="payments"><span class="nav-symbol">×</span> Payments</button>
+      <button class="nav-item admin-only" data-page="staff"><span class="nav-symbol">□</span> Staff</button>
+      <button class="nav-item" data-page="queue"><span class="nav-symbol">△</span> Queue</button>
+      <button class="nav-item admin-only" data-page="reports"><span class="nav-symbol">○</span> Reports</button>
+      <button id="settingsButton" class="settings-link"><span>⚙</span> Settings</button>
+    </nav>
     <main class="main-area">
-      <header class="topbar">
-        <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
-        <div><div class="eyebrow">GAMING CAFE MANAGEMENT</div><h1 id="pageTitle">Dashboard</h1></div>
-        <div class="topbar-right"><span class="live-pill"><i></i> SYSTEM LIVE</span><div class="avatar">AD</div><div class="user-meta"><b>Administrator</b><small>Control Center</small></div></div>
-      </header>
-
-      <section class="page-content" id="pageContent">
-        <div class="loading-state">INITIALIZING LEVEL ZER0...</div>
-      </section>
-      <footer class="footer"><span>LEVEL ZER<span class="accent">0</span></span><span>PLAY HARD. MANAGE SMART.</span><span id="clock"></span></footer>
+      <section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-mark">△</span> LEVEL ZER0 / <span id="workspaceRole">WORKSPACE</span></div><h1 id="pageTitle">Dashboard</h1></div><div class="heading-meta"><span class="meta-label">LOCAL TIME</span><b id="clock">--:--:--</b><span class="heading-coordinate">LZ / 01</span></div></section>
+      <section class="page-content" id="pageContent"><div class="loading-state">INITIALIZING LEVEL ZER0...</div></section>
+      <footer class="footer"><span class="footer-brand">LEVEL ZER<span>0</span></span><span>△ / ○ / × / □ <i>—</i> GAMING OPERATIONS SYSTEM</span><span id="connectionLabel" class="connection-label">CHECKING API</span></footer>
     </main>
   </div>
-
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
-  <dialog id="recordDialog" class="record-dialog"><form id="recordForm" method="dialog"><div class="dialog-head"><div><span class="eyebrow">RECORD MANAGEMENT</span><h2 id="dialogTitle">Add record</h2></div><button type="button" class="icon-button" id="closeDialog">✕</button></div><div id="formFields" class="form-grid"></div><div class="dialog-actions"><button type="button" class="button ghost" id="cancelDialog">Cancel</button><button type="submit" class="button primary" id="saveRecord">Save Record <span>↗</span></button></div></form></dialog>
-  <dialog id="settingsDialog" class="record-dialog"><form method="dialog"><div class="dialog-head"><div><span class="eyebrow">CONNECTION</span><h2>Backend settings</h2></div><button type="button" class="icon-button" id="closeSettings">✕</button></div><label class="field full"><span>API Base URL</span><input id="apiBaseInput" value="http://localhost:8080/api" /></label><p class="helper-text">Spring Boot backend ko running rakho. Default port 8080 hai.</p><div class="dialog-actions"><button type="button" class="button ghost" id="testConnection">Test connection</button><button type="button" class="button primary" id="saveSettings">Save</button></div></form></dialog>
-
-  <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/app.js"></script>
-</body>
-</html>
+  <dialog id="recordDialog" class="record-dialog"><form id="recordForm" method="dialog"><div class="dialog-head"><div><span class="eyebrow">RECORD MANAGEMENT / EDITOR</span><h2 id="dialogTitle">Add record</h2></div><button type="button" class="icon-button" id="closeDialog">✕</button></div><div id="formFields" class="form-grid"></div><div class="dialog-actions"><button type="button" class="button ghost" id="cancelDialog">Cancel</button><button type="submit" class="button primary" id="saveRecord">Save Record <span>↗</span></button></div></form></dialog>
+  <dialog id="settingsDialog" class="record-dialog"><form method="dialog"><div class="dialog-head"><div><span class="eyebrow">SYSTEM CONFIGURATION</span><h2>Backend connection</h2></div><button type="button" class="icon-button" id="closeSettings">✕</button></div><label class="field full"><span>API Base URL</span><input id="apiBaseInput" value="http://localhost:8080/api" /></label><p class="helper-text">For other PCs, use the main server PC's Tailscale IP, for example http://100.x.x.x:8080/api.</p><div class="dialog-actions"><button type="button" class="button ghost" id="testConnection">Test connection</button><button type="button" class="button primary" id="saveSettings">Save settings</button></div></form></dialog>
+  <script src="js/config.js"></script><script src="js/api.js"></script><script src="js/app.js"></script>
+</body></html>

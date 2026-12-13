@@ -1,26 +1,33 @@
-LEVEL ZER0 - HTML / CSS / JAVASCRIPT FRONTEND
+LEVEL ZER0 - FRONTEND
+=====================
 
-FOLDER STRUCTURE
-  index.html       Main web page
-  css/style.css    Dark gaming theme and responsive layout
-  js/config.js     Backend API URL configuration
-  js/api.js        Fetch wrapper for GET / POST / PUT / PATCH / DELETE
-  js/app.js        Dashboard, modules, forms, tables and interactions
-  assets/          Place local images/icons here
+Folder structure:
+  index.html
+  css/style.css
+  js/config.js
+  js/api.js
+  js/app.js
+  assets/
 
-HOW TO RUN
-1. Keep your Spring Boot backend running on http://localhost:8080.
+RUN:
+1. Keep your Spring Boot backend running on port 8080.
 2. Open this folder in VS Code.
-3. Install the VS Code extension "Live Server" if you do not already have it.
-4. Right-click index.html and choose "Open with Live Server".
-5. If backend uses a different address, open Settings in the sidebar and update API Base URL.
+3. Open index.html with the Live Server extension.
+4. If running from another PC, open Settings / Backend connection and enter:
+   http://<MAIN-PC-TAILSCALE-IP>:8080/api
+5. The backend CORS configuration must allow the frontend origin.
 
-IMPORTANT
-- This is a browser frontend. It does not replace or modify your Java backend or original DSA files.
-- The backend must allow browser CORS requests from the Live Server origin. If browser console reports a CORS error, configure CORS in Spring Boot for your Live Server origin (commonly http://127.0.0.1:5500 or http://localhost:5500).
-- Modules use the controller routes shared for Customers, Stations, PCs, PS5, Sessions, Payments, Staff and Queue.
-- Booking UI/API is not included because no Booking controller/endpoint was supplied.
-- Reports currently show live record counts, not detailed financial analytics.
-- Session start uses the normal POST /sessions form; Complete uses PATCH /sessions/{id}/complete.
-- API payload fields are based on the supplied Java model classes. If a controller/service has extra validation or required fields, the API will show its error in a toast.
-- Do not put database credentials in frontend files. Browser code is visible to users.
+AUTH:
+- POST /api/auth/login with {email,password}
+- POST /api/auth/register with {customerName,customerPhone,customerEmail,password}
+- POST /api/auth/logout with Bearer token
+- Admin and Staff accounts are expected to be created by the Admin through the backend's staff management process.
+
+NOTES / LIMITATIONS:
+- Customer registration and login use the authentication API in the supplied backend ZIP.
+- Existing management screens call the existing /api endpoints and send the Bearer token.
+- Staff payment UI is view/record only; Admin sees payment edit/delete controls. The backend must enforce these permissions too. Verify DELETE authorization server-side before production; the supplied PaymentController version previously inspected did not visibly guard DELETE.
+- The supplied backend does not include a Booking API/controller/table. Customer booking is therefore shown as unavailable until booking backend endpoints are implemented. This frontend does not pretend to create real reservations.
+- Staff creation form is exposed only to Admin. The backend must accept the exact staff payload and hash the password. Check StaffService behavior before using it in production.
+- Customer role is sent to the player portal. Booking will become available after Booking API is added.
+- Use HTTPS and secure token storage for any public internet deployment. This demo stores the token in localStorage and is intended for a trusted local/private network setup.

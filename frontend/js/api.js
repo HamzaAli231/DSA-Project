@@ -1,18 +1,18 @@
 (() => {
-  const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
   async function request(method, endpoint, body) {
-    const base = window.LEVEL_ZERO_CONFIG.apiBaseUrl.replace(/\/$/, '');
-    const response = await fetch(base + endpoint, {
-      method,
-      headers,
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {})
+    const token = localStorage.getItem('levelZeroToken');
+    const headers = { 'Accept': 'application/json' };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const response = await fetch(`${window.LEVEL_ZERO_CONFIG.apiBaseUrl}${endpoint}`, {
+      method, headers, body: body === undefined ? undefined : JSON.stringify(body)
     });
-    const raw = await response.text();
-    let data = raw;
-    try { data = raw ? JSON.parse(raw) : null; } catch (_) {}
+    const text = await response.text();
+    let data = text;
+    try { data = text ? JSON.parse(text) : null; } catch (_) {}
     if (!response.ok) {
-      const detail = typeof data === 'string' ? data : JSON.stringify(data);
-      throw new Error(`HTTP ${response.status}: ${detail || response.statusText}`);
+      const message = typeof data === 'string' ? data : (data?.message || data?.error || JSON.stringify(data));
+      throw new Error(message || `Request failed (${response.status})`);
     }
     return data;
   }
@@ -20,7 +20,7 @@
     get: endpoint => request('GET', endpoint),
     post: (endpoint, body) => request('POST', endpoint, body),
     put: (endpoint, body) => request('PUT', endpoint, body),
-    patch: (endpoint, body) => request('PATCH', endpoint, body),
+    patch: (endpoint, body) => request('PATCH', endpoint, body ?? {}),
     delete: endpoint => request('DELETE', endpoint)
   };
 })();

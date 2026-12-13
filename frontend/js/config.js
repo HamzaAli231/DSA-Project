@@ -1,5 +1,4 @@
-// LEVEL ZER0 frontend configuration
-// Change this URL if your Spring Boot backend uses another host or port.
-window.LEVEL_ZERO_CONFIG = {
-  apiBaseUrl: localStorage.getItem('levelZeroApiBaseUrl') || 'http://localhost:8080/api'
-};
+(() => {
+  const saved = localStorage.getItem('levelZeroApiBaseUrl');
+  window.LEVEL_ZERO_CONFIG = { apiBaseUrl: saved || 'http://localhost:8080/api' };
+})();
