@@ -47,7 +47,19 @@ From the backend folder:
 DATABASE CONFIGURATION
 Set DB_PASSWORD as an environment variable before starting the app. The
 application.properties file uses ${DB_PASSWORD} and intentionally does not
-contain a database password.
+contain a database password. The default service URL remains FREE.
+
+Windows PowerShell (from the backend folder):
+  $env:DB_URL = "jdbc:oracle:thin:@//localhost:1521/FREE"
+  $env:DB_USERNAME = "SYSTEM"
+  $env:DB_PASSWORD = "<your Oracle SYSTEM password>"
+  .\mvnw.cmd spring-boot:run
+
+Database diagnostic:
+  Open http://localhost:8080/api/health/db
+  A successful response reports status UP and the connected Oracle service.
+  If it reports DOWN, verify the same username/password/service in SQL Developer.
+  Do not paste database passwords into chat or commit them to Git.
 
 SCOPE LIMITATIONS
 This update secures the staff-management and payment endpoints described
