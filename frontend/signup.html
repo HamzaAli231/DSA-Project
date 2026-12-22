@@ -1,0 +1,161 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEVEL ZER0 | Customer Signup</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="signup-container">
+
+        <div class="logo">LEVEL <span>ZER0</span></div>
+        <p class="subtitle">GAMING CAFE MANAGEMENT SYSTEM</p>
+
+        <h2>Create Customer Account</h2>
+
+        <form id="signupForm">
+
+            <div class="form-group">
+                <label for="name">FULL NAME</label>
+                <input
+                    type="text"
+                    id="name"
+                    placeholder="Enter full name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">EMAIL ADDRESS</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter email"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="phone">PHONE NUMBER</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    placeholder="03XXXXXXXXX"
+                    pattern="03[0-9]{9}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">PASSWORD</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Create password"
+                    minlength="6"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">CONFIRM PASSWORD</label>
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Confirm password"
+                    required
+                >
+            </div>
+
+            <button type="submit" id="signupButton">
+                CREATE ACCOUNT
+            </button>
+
+            <p class="message" id="message"></p>
+
+        </form>
+
+        <div class="login-link">
+            Already have an account?
+            <a href="index.html">Back to Login</a>
+        </div>
+
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:8080/api/auth/register";
+
+        const form = document.getElementById("signupForm");
+        const message = document.getElementById("message");
+        const button = document.getElementById("signupButton");
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+
+            message.textContent = "";
+            message.style.color = "#ff8998";
+
+            if (password !== confirmPassword) {
+                message.textContent = "Passwords do not match!";
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "CREATING ACCOUNT...";
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        customerName: name,
+                        customerEmail: email,
+                        customerPhone: phone,
+                        password: password
+                    })
+                });
+
+                const result = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.message ||
+                        result.error ||
+                        "Signup failed!"
+                    );
+                }
+
+                message.style.color = "#00e5a8";
+                message.textContent = "Account created successfully!";
+
+                form.reset();
+
+            } catch (error) {
+                message.textContent =
+                    error.message || "Server connection failed!";
+
+            } finally {
+                button.disabled = false;
+                button.textContent = "CREATE ACCOUNT";
+            }
+        });
+    </script>
+
+</body>
+
+</html>
+```
