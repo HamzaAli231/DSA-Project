@@ -1,8 +1,8 @@
-
 (() => {
   const $ = s => document.querySelector(s);
   const content = $('#pageContent'), dialog = $('#recordDialog'), form = $('#recordForm');
   let currentPage = 'dashboard', editingId = null, currentRows = [], currentUser = null;
+  let loginCarouselTimer = null;
   const role = () => currentUser?.role || '';
 
   function buildLoginScreen() {
@@ -47,7 +47,10 @@
       @media(max-width:800px){#levelZeroLogin{grid-template-columns:1fr}.lz-scene{min-height:42vh}.lz-copy{top:8%;left:7%}.lz-copy h2{font-size:30px;margin:10px 0}.lz-copy p{font-size:9px}.lz-game-meta{left:7%;bottom:7%}.lz-game-name{font-size:18px}.lz-right{padding:22px 16px}.lz-card{padding:25px}.lz-footer{font-size:7px}}
     `;
 
-    document.head.append(style);
+    if (!$('#levelZeroLoginStyles')) {
+      style.id = 'levelZeroLoginStyles';
+      document.head.append(style);
+    }
 
     const root = document.createElement('section');
     root.id = 'levelZeroLogin';
@@ -140,7 +143,8 @@
       dot.addEventListener('click', () => showGame(i))
     );
 
-    setInterval(() => showGame(activeGame + 1), 6500);
+    if (loginCarouselTimer) clearInterval(loginCarouselTimer);
+    loginCarouselTimer = setInterval(() => showGame(activeGame + 1), 6500);
 
     root.addEventListener('submit', async e => {
       if (e.target.id !== 'lzLoginForm') return;
@@ -280,6 +284,7 @@
     pcs: 'PC Systems',
     ps5: 'PS5 Consoles',
     sessions: 'Sessions',
+    bookings: 'Booking Requests',
     payments: 'Payments',
     staff: 'Staff Management',
     queue: 'Waiting Queue',
@@ -316,6 +321,11 @@
   function enterApp(user) {
     currentUser = user;
 
+    if (loginCarouselTimer) {
+      clearInterval(loginCarouselTimer);
+      loginCarouselTimer = null;
+    }
+
     const app = $('#application');
     if (app) {
       app.style.display = '';
@@ -346,6 +356,113 @@
     loadDashboard();
   }
 
+
+  async function loadCustomerPortal() {
+    currentPage = 'dashboard';
+    $('#pageTitle').textContent = 'Player Portal';
+    content.innerHTML = '<div class="loading-state">LOADING GAMING STATIONS...</div>';
+    try {
+      const [stations, pcs, ps5s, myBookings] = await Promise.all([
+        API.get('/stations'), API.get('/pcs'), API.get('/ps5'), API.get('/bookings/my')
+      ]);
+      const pcRows = Array.isArray(pcs) ? pcs : [];
+      const ps5Rows = Array.isArray(ps5s) ? ps5s : [];
+      const stationRows = Array.isArray(stations) ? stations : [];
+      const bookings = Array.isArray(myBookings) ? myBookings : [];
+      const today = new Date();
+      const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+      content.innerHTML = `
+        <style>
+          .cp-wrap{display:grid;gap:22px}.cp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}
+          .cp-card{background:#091522;border:1px solid #20e5f533;border-radius:9px;padding:18px;color:#eaf8ff}
+          .cp-card h3{margin:0 0 8px;font-size:16px}.cp-muted{color:#8da7b8;font-size:12px;line-height:1.6}
+          .cp-chip{display:inline-block;padding:5px 9px;border-radius:20px;background:#123143;color:#20e5f5;font-size:10px;font-weight:700;margin:5px 5px 8px 0}
+          .cp-chip.busy{background:#38202a;color:#ff9eae}.cp-chip.maint{background:#3b3020;color:#ffd18b}
+          .cp-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end;margin-top:14px}
+          .cp-form label{display:block;color:#9db4c2;font-size:10px;letter-spacing:1px;margin-bottom:7px}.cp-form input,.cp-form select{width:100%;padding:11px;background:#050d16;border:1px solid #29475a;color:#fff;border-radius:5px}
+          .cp-btn{padding:11px 15px;background:#087fa9;border:1px solid #20e5f5;border-radius:5px;color:#fff;font-weight:700;cursor:pointer}.cp-btn:disabled{opacity:.45;cursor:not-allowed}
+          .cp-table{width:100%;border-collapse:collapse;font-size:12px}.cp-table th,.cp-table td{text-align:left;padding:11px;border-bottom:1px solid #ffffff12}.cp-table th{color:#8da7b8;font-size:10px}
+          .cp-message{min-height:18px;color:#20e5f5;font-size:12px;margin-top:10px}.cp-error{color:#ff8299}.cp-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+          @media(max-width:650px){.cp-table{min-width:650px}.cp-table-wrap{overflow:auto}}
+        </style>
+        <div class="cp-wrap">
+          <div class="welcome-row"><div><div class="eyebrow">PLAYER PORTAL / LEVEL ZER0</div><h2>Welcome, ${esc(currentUser.name || 'Player')}</h2><p>Choose a gaming station and reserve your time.</p></div><button class="button ghost" id="cpRefresh">↻ Refresh</button></div>
+          <section class="panel"><div class="cp-section-head"><div><h3>AVAILABLE GAMING STATIONS</h3><p class="cp-muted">Select a PC or PS5 station to check its schedule and book a slot.</p></div></div>
+            <div class="cp-grid" id="cpStations">${stationRows.map(st => {
+              const pc = pcRows.find(x => Number(x.stationId) === Number(st.stationId));
+              const ps = ps5Rows.find(x => Number(x.stationId) === Number(st.stationId));
+              const status = String(st.stationStatus || '').toUpperCase();
+              const chip = status === 'MAINTENANCE' ? 'maint' : status === 'OCCUPIED' ? 'busy' : '';
+              const details = pc ? `CPU: ${esc(pc.processor || 'N/A')} · RAM: ${esc(pc.ram || 'N/A')} · GPU: ${esc(pc.gpu || 'N/A')}` : ps ? `Console: ${esc(ps.consoleNumber || 'PS5')}` : 'Specifications not added';
+              return `<article class="cp-card"><div class="cp-section-head"><h3>${esc(st.stationType)} #${esc(st.stationNumber)}</h3><span class="cp-chip ${chip}">${esc(status)}</span></div><p class="cp-muted">${details}</p><p><strong>PKR ${Number(st.hourlyRate || 0).toLocaleString()} / hour</strong></p><button class="cp-btn cp-select" data-station="${esc(st.stationId)}" ${status === 'MAINTENANCE' ? 'disabled' : ''}>SELECT STATION</button></article>`;
+            }).join('') || '<p class="cp-muted">No gaming stations found.</p>'}</div>
+          </section>
+          <section class="panel"><h3>RESERVE YOUR SLOT</h3><p class="cp-muted">Bookings must be at least 30 minutes and no longer than 12 hours. Availability is checked again by the server when you confirm.</p>
+            <form id="cpBookingForm" class="cp-form">
+              <div><label for="cpStation">STATION</label><select id="cpStation" required><option value="">Select station</option>${stationRows.filter(x => String(x.stationStatus).toUpperCase() !== 'MAINTENANCE').map(st => `<option value="${esc(st.stationId)}">${esc(st.stationType)} #${esc(st.stationNumber)} — PKR ${Number(st.hourlyRate || 0)}/hr</option>`).join('')}</select></div>
+              <div><label for="cpDate">DATE</label><input id="cpDate" type="date" min="${localDate}" value="${localDate}" required></div>
+              <div><label for="cpStart">START TIME</label><input id="cpStart" type="time" step="1800" required></div>
+              <div><label for="cpDuration">DURATION</label><select id="cpDuration"><option value="0.5">30 minutes</option><option value="1">1 hour</option><option value="1.5">1.5 hours</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option><option value="5">5 hours</option><option value="6">6 hours</option><option value="8">8 hours</option><option value="10">10 hours</option><option value="12">12 hours</option></select></div>
+              <div><label>ESTIMATED TOTAL</label><div id="cpPrice" class="cp-chip">PKR 0</div></div>
+              <div><button class="cp-btn" type="submit">CONFIRM BOOKING</button></div>
+            </form><div id="cpBookingMessage" class="cp-message" role="status"></div>
+            <div id="cpDayBookings" class="cp-muted" style="margin-top:12px">Choose a station and date to view booked times.</div>
+          </section>
+          <section class="panel"><div class="cp-section-head"><h3>MY BOOKINGS</h3><span class="cp-chip">${bookings.length} RECORD(S)</span></div>
+            <div class="cp-table-wrap"><table class="cp-table"><thead><tr><th>BOOKING</th><th>STATION</th><th>START</th><th>END</th><th>AMOUNT</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>${bookings.map(b => {
+              const st = stationRows.find(x => Number(x.stationId) === Number(b.stationId));
+              return `<tr><td>#${esc(b.bookingId)}</td><td>${st ? esc(st.stationType)+' #'+esc(st.stationNumber) : 'Station '+esc(b.stationId)}</td><td>${esc(String(b.startTime || '').replace('T',' '))}</td><td>${esc(String(b.endTime || '').replace('T',' '))}</td><td>PKR ${Number(b.totalAmount || 0).toLocaleString()}</td><td>${esc(b.bookingStatus)}</td><td>${['PENDING','CONFIRMED'].includes(String(b.bookingStatus).toUpperCase()) && new Date(b.startTime) > new Date() ? `<button class="cp-btn cp-cancel" data-booking="${esc(b.bookingId)}">CANCEL</button>` : '—'}</td></tr>`;
+            }).join('') || '<tr><td colspan="7" class="cp-muted">You have no bookings yet.</td></tr>'}</tbody></table></div>
+          </section>
+        </div>`;
+
+      const stationSelect = $('#cpStation');
+      const dateInput = $('#cpDate');
+      const startInput = $('#cpStart');
+      const durationInput = $('#cpDuration');
+      const price = $('#cpPrice');
+      const message = $('#cpBookingMessage');
+      const booked = $('#cpDayBookings');
+      function selectedStation() { return stationRows.find(x => String(x.stationId) === stationSelect.value); }
+      function updatePrice() { const st=selectedStation(); price.textContent = `PKR ${(Number(st?.hourlyRate || 0) * Number(durationInput.value || 0)).toLocaleString(undefined,{maximumFractionDigits:2})}`; }
+      async function loadDayBookings() {
+        if (!stationSelect.value || !dateInput.value) { booked.textContent='Choose a station and date to view booked times.'; return; }
+        try {
+          const rows = await API.get(`/bookings/availability?stationId=${encodeURIComponent(stationSelect.value)}&date=${encodeURIComponent(dateInput.value)}`);
+          booked.innerHTML = rows.length ? `<strong>Already reserved:</strong> ${rows.map(b => `${esc(String(b.startTime).slice(11,16))}–${esc(String(b.endTime).slice(11,16))} (${esc(b.bookingStatus)})`).join(' · ')}` : 'No reservations for this station on this date.';
+        } catch (ex) { booked.textContent = ex.message; }
+      }
+      stationSelect.addEventListener('change', () => { updatePrice(); loadDayBookings(); });
+      dateInput.addEventListener('change', loadDayBookings);
+      durationInput.addEventListener('change', updatePrice);
+      content.querySelectorAll('.cp-select').forEach(btn => btn.addEventListener('click', () => { stationSelect.value=btn.dataset.station; updatePrice(); loadDayBookings(); document.querySelector('#cpBookingForm').scrollIntoView({behavior:'smooth'}); }));
+      $('#cpRefresh').addEventListener('click', loadCustomerPortal);
+      $('#cpBookingForm').addEventListener('submit', async e => {
+        e.preventDefault(); message.classList.remove('cp-error'); message.textContent='Submitting booking...';
+        const station=selectedStation();
+        if (!station || !startInput.value) { message.textContent='Select a station and start time.'; message.classList.add('cp-error'); return; }
+        const start = new Date(`${dateInput.value}T${startInput.value}:00`);
+        const end = new Date(start.getTime() + Number(durationInput.value)*60*60*1000);
+        const pad = n => String(n).padStart(2,'0');
+        const localIso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+        try {
+          const result = await API.post('/bookings', {stationId:Number(station.stationId), startTime:localIso(start), endTime:localIso(end)});
+          message.textContent = `Booking #${result.bookingId} created. Total: PKR ${Number(result.totalAmount).toLocaleString()}. Status: ${result.bookingStatus}.`;
+          await loadCustomerPortal();
+        } catch (ex) { message.textContent=ex.message; message.classList.add('cp-error'); await loadDayBookings(); }
+      });
+      content.querySelectorAll('.cp-cancel').forEach(btn => btn.addEventListener('click', async () => {
+        if (!confirm(`Cancel booking #${btn.dataset.booking}?`)) return;
+        try { await API.patch(`/bookings/${btn.dataset.booking}/cancel`); toast('Booking cancelled.'); await loadCustomerPortal(); }
+        catch(ex) { toast(ex.message,true); }
+      }));
+      updatePrice();
+    } catch (ex) {
+      content.innerHTML = `<div class="error-banner">Could not load player portal: ${esc(ex.message)}<br><button class="button primary" id="cpRetry">Try again</button></div>`;
+      $('#cpRetry')?.addEventListener('click', loadCustomerPortal);
+    }
+  }
+
   function stat({ label, value }) {
     return `
       <div class="stat-card">
@@ -361,20 +478,7 @@
     content.innerHTML = '<div class="loading-state">LOADING DASHBOARD...</div>';
 
     if (role() === 'CUSTOMER') {
-      content.innerHTML = `
-        <div class="welcome-row">
-          <div>
-            <div class="eyebrow">PLAYER PORTAL</div>
-            <h2>Welcome, ${esc(currentUser.name || 'Player')}</h2>
-            <p>Welcome to LEVEL ZER0 Gaming Cafe.</p>
-          </div>
-        </div>
-        <section class="panel">
-          <h3>PLAYER PORTAL</h3>
-          <p>Your customer account is active.</p>
-        </section>
-      `;
-      return;
+      return loadCustomerPortal();
     }
 
     const requests = [
@@ -641,14 +745,28 @@
     }
   }
 
-  async function action(a, id) {
+  async function action(a, id, eventStatus) {
     if (a === 'refresh') {
-      return currentPage === 'dashboard'
-        ? loadDashboard()
-        : loadModule(currentPage);
+      if (currentPage === 'dashboard') return loadDashboard();
+      if (currentPage === 'bookings') return loadBookings();
+      return loadModule(currentPage);
     }
 
     if (a === 'add') return openForm(currentPage);
+
+    if (a === 'booking-status') {
+      const status = eventStatus;
+      const label = status === 'CONFIRMED' ? 'confirm' : 'reject';
+      if (!confirm(`Are you sure you want to ${label} booking #${id}?`)) return;
+      try {
+        await API.patch(`/bookings/${id}/status`, { status });
+        toast(`Booking #${id} ${status.toLowerCase()}.`);
+        await loadBookings();
+      } catch (e) {
+        toast(e.message, true);
+      }
+      return;
+    }
 
     const m = modules[currentPage];
     const row = currentRows.find(r => String(r[m.id]) === String(id));
@@ -676,6 +794,76 @@
         toast(e.message, true);
       }
     }
+  }
+
+  async function loadBookings() {
+    currentPage = 'bookings';
+    $('#pageTitle').textContent = 'Booking Requests';
+    content.innerHTML = '<div class="loading-state">LOADING BOOKING REQUESTS...</div>';
+
+    try {
+      const rows = await API.get('/bookings/manage');
+      currentRows = Array.isArray(rows) ? rows : [];
+      setConnection(true);
+      const isAdmin = role() === 'ADMIN';
+      const pending = currentRows.filter(b => String(b.bookingStatus).toUpperCase() === 'PENDING').length;
+
+      content.innerHTML = `
+        <div class="welcome-row">
+          <div>
+            <div class="eyebrow">OPERATIONS / BOOKINGS</div>
+            <h2>Booking Requests</h2>
+            <p>${isAdmin ? 'Review all customer reservations and process pending requests.' : 'View the complete booking history. Confirm or reject bookings that are still pending.'}</p>
+          </div>
+          <button class="button ghost" data-action="refresh">↻ Refresh</button>
+        </div>
+        <div class="stats-grid">
+          ${stat({label:'TOTAL SHOWN',value:currentRows.length,icon:'▤'})}
+          ${stat({label:'PENDING REQUESTS',value:pending,icon:'◷'})}
+          ${stat({label:'CONFIRMED',value:currentRows.filter(b=>String(b.bookingStatus).toUpperCase()==='CONFIRMED').length,icon:'✓'})}
+        </div>
+        <div class="page-toolbar">
+          <div class="search-box"><span>⌕</span><input id="bookingSearch" placeholder="Search booking, customer or station..."></div>
+        </div>
+        <section class="panel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>BOOKING</th><th>CUSTOMER</th><th>STATION</th><th>START</th><th>END</th><th>AMOUNT</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+              <tbody id="bookingTableBody">${bookingRowsHtml(currentRows)}</tbody>
+            </table>
+          </div>
+        </section>
+        <p class="report-note">All bookings remain in the history after processing. Only PENDING bookings show Confirm and Reject actions.</p>
+      `;
+
+      $('#bookingSearch').addEventListener('input', e => {
+        const q = e.target.value.toLowerCase();
+        const filtered = currentRows.filter(b => JSON.stringify(b).toLowerCase().includes(q));
+        $('#bookingTableBody').innerHTML = bookingRowsHtml(filtered);
+      });
+    } catch (ex) {
+      setConnection(false);
+      content.innerHTML = `<div class="error-banner">Could not load booking requests: ${esc(ex.message)}</div><button class="button primary" data-action="refresh">Try again</button>`;
+    }
+  }
+
+  function bookingRowsHtml(rows) {
+    if (!rows.length) return '<tr><td colspan="8" class="empty-state">No booking requests found.</td></tr>';
+    return rows.map(b => {
+      const pending = String(b.bookingStatus).toUpperCase() === 'PENDING';
+      const station = b.stationType ? `${b.stationType} #${b.stationNumber ?? ''}` : `Station ${b.stationId}`;
+      const customer = b.customerName ? `${b.customerName} (#${b.customerId})` : `Customer #${b.customerId}`;
+      return `<tr>
+        <td>#${esc(b.bookingId)}</td>
+        <td>${esc(customer)}</td>
+        <td>${esc(station)}</td>
+        <td>${esc(String(b.startTime || '').replace('T',' '))}</td>
+        <td>${esc(String(b.endTime || '').replace('T',' '))}</td>
+        <td>PKR ${Number(b.totalAmount || 0).toLocaleString()}</td>
+        <td><span class="status-pill">${esc(String(b.bookingStatus).toUpperCase() === 'REJECTED' ? 'REJECTED' : b.bookingStatus)}</span></td>
+        <td><div class="row-actions">${pending ? `<button class="button small primary" data-action="booking-status" data-status="CONFIRMED" data-id="${esc(b.bookingId)}">Confirm</button><button class="button small danger" data-action="booking-status" data-status="REJECTED" data-id="${esc(b.bookingId)}">Reject</button>` : '—'}</div></td>
+      </tr>`;
+    }).join('');
   }
 
   async function reports() {
@@ -738,6 +926,8 @@
 
     if (page === 'dashboard') return loadDashboard();
 
+    if (page === 'bookings') return loadBookings();
+
     if (page === 'reports') {
       $('#pageTitle').textContent = 'Reports';
       return reports();
@@ -756,7 +946,7 @@
     if (p) return navigate(p.dataset.page);
 
     const a = e.target.closest('[data-action]');
-    if (a) action(a.dataset.action, a.dataset.id);
+    if (a) action(a.dataset.action, a.dataset.id, a.dataset.status);
   });
 
   form.addEventListener('submit', saveForm);
@@ -809,17 +999,38 @@
     logoutButton.textContent = 'LOG OUT';
 
     logoutButton.onclick = async () => {
+      // Try to invalidate the backend session. Local logout still proceeds
+      // if the endpoint is unavailable or the request fails.
       try {
         await API.post('/auth/logout', {});
       } catch (_) {}
 
       localStorage.removeItem('levelZeroToken');
       localStorage.removeItem('levelZeroUser');
-      currentUser = null;
 
-      $('#application').classList.add('hidden');
-      $('#application').style.display = 'none';
-      $('#levelZeroLogin').classList.remove('hidden');
+      currentUser = null;
+      currentPage = 'dashboard';
+      editingId = null;
+      currentRows = [];
+
+      // Hide the application.
+      const app = $('#application');
+      if (app) {
+        app.classList.add('hidden');
+        app.style.display = 'none';
+      }
+
+      // enterApp() removes the login element, so recreate it on logout.
+      const oldLogin = $('#levelZeroLogin');
+      if (oldLogin) oldLogin.remove();
+
+      buildLoginScreen();
+
+      const login = $('#levelZeroLogin');
+      if (login) {
+        login.classList.remove('hidden');
+        login.style.display = 'grid';
+      }
     };
 
     headerActions.append(logoutButton);
