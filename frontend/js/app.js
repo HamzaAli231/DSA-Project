@@ -216,10 +216,8 @@
       fields: [
         ['stationId', 'Station ID', 'number'],
         ['processor', 'Processor', 'text'],
-        ['graphicsCard', 'Graphics card', 'text'],
-        ['ram', 'RAM', 'text'],
-        ['storage', 'Storage', 'text'],
-        ['pcStatus', 'Status', 'select', ['AVAILABLE', 'IN_USE', 'MAINTENANCE']]
+        ['gpu', 'Graphics card', 'text'],
+        ['ram', 'RAM', 'text']
       ]
     },
     ps5: {
@@ -228,8 +226,7 @@
       id: 'ps5Id',
       fields: [
         ['stationId', 'Station ID', 'number'],
-        ['consoleNumber', 'Console number', 'number'],
-        ['consoleStatus', 'Status', 'select', ['AVAILABLE', 'IN_USE', 'MAINTENANCE']]
+        ['consoleNumber', 'Console number', 'text']
       ]
     },
     sessions: {
@@ -238,8 +235,8 @@
       id: 'sessionId',
       fields: [
         ['customerId', 'Customer ID', 'number'],
-        ['stationId', 'Station ID', 'number'],
-        ['sessionHours', 'Hours', 'number']
+        ['staffId', 'Staff ID', 'number'],
+        ['stationId', 'Station ID', 'number']
       ]
     },
     payments: {
@@ -270,6 +267,7 @@
       fields: [
         ['customerId', 'Customer ID', 'number'],
         ['stationType', 'Station type', 'select', ['PC', 'PS5']],
+        ['queuePosition', 'Queue position', 'number'],
         ['queueStatus', 'Status', 'select', ['WAITING', 'ASSIGNED', 'CANCELLED']]
       ]
     }
@@ -585,7 +583,7 @@
 
       const control = opts
         ? `
-          <select name="${key}" ${key === 'staffRole' ? 'disabled' : ''}>
+          <select name="${key}">
             <option value="">Select ${label}</option>
             ${opts.map(o => `
               <option value="${o}" ${String(val).toUpperCase() === o ? 'selected' : ''}>${o}</option>

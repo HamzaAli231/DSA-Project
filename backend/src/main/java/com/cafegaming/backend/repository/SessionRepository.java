@@ -18,17 +18,13 @@ public class SessionRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    
     private final RowMapper<Session> rowMapper = (rs, rowNum) -> {
         Session session = new Session();
 
         session.setSessionId(rs.getLong("SESSION_ID"));
         session.setCustomerId(rs.getLong("CUSTOMER_ID"));
         session.setStaffId(rs.getLong("STAFF_ID"));
-
-        long stationId = rs.getLong("STATION_ID");
-        if (!rs.wasNull()) {
-            session.setStationId(stationId);
-        }
 
         Timestamp start = rs.getTimestamp("START_TIME");
         if (start != null) {
@@ -44,6 +40,7 @@ public class SessionRepository {
 
         return session;
     };
+
 
     public List<Session> findAll() {
         String sql = "SELECT * FROM SESSIONS ORDER BY SESSION_ID";

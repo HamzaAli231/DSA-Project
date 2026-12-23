@@ -24,7 +24,7 @@ public class PS5Repository {
 
         ps5.setPs5Id(rs.getLong("PS5_ID"));
         ps5.setStationId(rs.getLong("STATION_ID"));
-        ps5.setConsoleNumber(rs.getInt("CONSOLE_NUMBER"));
+        ps5.setConsoleNumber(rs.getString("CONSOLE_NUMBER"));
 
         return ps5;
     };
