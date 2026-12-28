@@ -10,25 +10,26 @@
 
     const style = document.createElement('style');
     style.textContent = `
-      #levelZeroLogin{position:fixed;inset:0;z-index:9999;display:grid;grid-template-columns:1.15fr .85fr;background:#050b13;color:#eaf8ff;font-family:Inter,Arial,sans-serif;overflow:auto}
+      #levelZeroLogin{position:fixed;inset:0;z-index:9999;display:grid;grid-template-columns:1.15fr .85fr;background:#050b13;color:#eaf8ff;font-family:Inter,Arial,sans-serif;overflow:hidden}
       #levelZeroLogin *{box-sizing:border-box}
-      .lz-scene{position:relative;min-height:100vh;overflow:hidden;background:#050b13}
-      .lz-game-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;background-size:cover;background-position:center;transform:scale(1.025)}
-      .lz-game-slide.active{opacity:1}
+      .lz-scene{position:relative;min-height:100vh;overflow:visible;background:#050b13}
+      .lz-right:before{content:'';position:absolute;z-index:3;top:0;bottom:0;left:-40vw;width:40vw;pointer-events:none;background:linear-gradient(90deg,rgba(5,11,19,0) 0%,rgba(5,11,19,.12) 24%,rgba(5,11,19,.48) 58%,#050b13 100%)}
+      .lz-game-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.35s ease-in-out,transform 6.5s ease;background-size:cover;background-position:center;transform:scale(1.035)}
+      .lz-game-slide.active{opacity:1;transform:scale(1)}
       .lz-game-slide:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,8,16,.88),rgba(3,8,16,.12)),linear-gradient(0deg,rgba(3,8,16,.72),transparent 55%)}
-      .lz-copy{position:absolute;left:9%;top:12%;z-index:2;max-width:76%}
+      .lz-copy{position:absolute;left:9%;top:12%;z-index:4;max-width:76%}
       .lz-kicker{font:10px monospace;letter-spacing:3px;color:#20e5f5}
       .lz-copy h2{font-size:clamp(32px,5vw,66px);line-height:1.02;margin:18px 0;font-weight:900;letter-spacing:-2px;text-shadow:0 4px 25px #000}
       .lz-copy p{color:#d0e1eb;font-size:12px;letter-spacing:2px;text-transform:uppercase}
-      .lz-game-meta{position:absolute;left:9%;bottom:11%;z-index:2;color:#eaf8ff}
+      .lz-game-meta{position:absolute;left:9%;bottom:11%;z-index:4;color:#eaf8ff}
       .lz-game-name{font:800 clamp(20px,2.4vw,30px) Orbitron,Arial,sans-serif;letter-spacing:1px}
       .lz-game-tag{margin-top:8px;color:#a9c2d0;font:10px monospace;letter-spacing:2px;text-transform:uppercase}
       .lz-game-dots{display:flex;gap:8px;margin-top:18px}
       .lz-game-dot{width:7px;height:7px;border:1px solid #c7e8f2;border-radius:50%;background:transparent;padding:0;cursor:pointer}
       .lz-game-dot.active{background:#20e5f5;border-color:#20e5f5;box-shadow:0 0 10px #20e5f5}
       .lz-scene:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(rgba(32,229,245,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(32,229,245,.025) 1px,transparent 1px);background-size:48px 48px}
-      .lz-right{display:grid;place-items:center;padding:35px 24px;background:linear-gradient(145deg,#091522,#050b13);border-left:1px solid #20e5f533}
-      .lz-card{width:min(420px,100%);padding:34px;background:#091522;border:1px solid #20e5f555;border-radius:10px;box-shadow:0 25px 90px #000b}
+      .lz-right{position:relative;z-index:2;display:grid;place-items:center;padding:35px 24px;background:#050b13;border:0}
+      .lz-card{position:relative;z-index:4;width:min(420px,100%);padding:34px;background:#091522;border:1px solid #20e5f555;border-radius:10px;box-shadow:0 25px 90px #000b}
       .lz-brand{font:800 16px Orbitron,Arial,sans-serif;letter-spacing:2px}
       .lz-brand span{color:#20e5f5}
       .lz-sub{font:9px monospace;letter-spacing:2px;color:#7893a6;margin-top:7px}
@@ -44,7 +45,7 @@
       .lz-signup-link a:hover{text-decoration:underline}
       .lz-footer{margin-top:25px;padding-top:15px;border-top:1px solid #ffffff12;font:8px monospace;color:#496477;letter-spacing:1px;display:flex;justify-content:space-between}
       .lz-logout{margin-left:8px;padding:8px 11px;border:1px solid #20e5f555;background:#0c1c2b;color:#20e5f5;border-radius:4px;font-size:9px;cursor:pointer}
-      @media(max-width:800px){#levelZeroLogin{grid-template-columns:1fr}.lz-scene{min-height:42vh}.lz-copy{top:8%;left:7%}.lz-copy h2{font-size:30px;margin:10px 0}.lz-copy p{font-size:9px}.lz-game-meta{left:7%;bottom:7%}.lz-game-name{font-size:18px}.lz-right{padding:22px 16px}.lz-card{padding:25px}.lz-footer{font-size:7px}}
+      @media(max-width:800px){#levelZeroLogin{grid-template-columns:1fr;overflow:auto}.lz-scene{min-height:42vh;overflow:hidden}.lz-right:before{display:none}.lz-scene{overflow:hidden}.lz-copy{top:8%;left:7%}.lz-copy h2{font-size:30px;margin:10px 0}.lz-copy p{font-size:9px}.lz-game-meta{left:7%;bottom:7%}.lz-game-name{font-size:18px}.lz-right{padding:22px 16px}.lz-card{padding:25px}.lz-footer{font-size:7px}}
     `;
 
     if (!$('#levelZeroLoginStyles')) {
