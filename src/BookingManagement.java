@@ -1,11 +1,16 @@
 package src;
-import java.util.Scanner;
+
+import java.time.Duration;
+import com.cafegaming.backend.model.Booking;
+
 public class BookingManagement {
+
     int bookingId;
     int customerId;
-    int pcId;
+    int pcId; // Stores station ID from the database.
     int hours;
-    boolean status = true;
+    boolean status;
+
     int count = 0;
     BookingManagement[] bookings = new BookingManagement[1000];
 
@@ -15,86 +20,53 @@ public class BookingManagement {
         this.pcId = pcId;
         this.hours = hours;
     }
-    public void BookingMenu() {
-        Scanner sc = new Scanner(System.in);
-        int choice;
-        do {
-            System.out.println("Booking Management:");
-            System.out.println("1. Create Booking");
-            System.out.println("2. Search Booking");
-            System.out.println("3. Display Bookings");
-            System.out.println("4. Return to Main Menu");
-            System.out.print("Enter your choice: ");
 
-            choice = sc.nextInt();
+    // Copy database bookings into the DSA array.
+    public void loadBookings(Booking[] records) {
+        count = 0;
+        if (records == null) return;
 
-            if (choice == 1) {
-                createBooking();
-            } else if (choice == 2) {
-                searchBooking();
-            } else if (choice == 3) {
-                displayBookings();
-            } else if (choice == 4) {
-                System.out.println("Return to Main Menu.");
-            } else {
-                System.out.println("Invalid choice.");
+        for (int i = 0; i < records.length && count < bookings.length; i++) {
+            Booking record = records[i];
+            if (record == null || record.getBookingId() == null
+                    || record.getCustomerId() == null || record.getStationId() == null) continue;
+
+            int duration = 0;
+            if (record.getStartTime() != null && record.getEndTime() != null) {
+                duration = (int) Duration.between(
+                        record.getStartTime(), record.getEndTime()).toHours();
             }
-        } while (choice != 4);
-    }
-    public void createBooking() {
-        if (count >= bookings.length) {
-            System.out.println("Maximum booking records reached. Cannot create more.");
-            return;
+
+            BookingManagement item = new BookingManagement();
+            item.setBookingDetails(record.getBookingId().intValue(),
+                    record.getCustomerId().intValue(),
+                    record.getStationId().intValue(), duration);
+            item.status = !"CANCELLED".equalsIgnoreCase(record.getBookingStatus())
+                    && !"REJECTED".equalsIgnoreCase(record.getBookingStatus());
+
+            bookings[count] = item;
+            count++;
         }
-        Scanner sc = new Scanner(System.in);
-        System.out.print("Enter Booking ID: ");
-        int bookingId = sc.nextInt();
-
-        System.out.print("Enter Customer ID: ");
-        int customerId = sc.nextInt();
-
-        System.out.print("Enter PC ID: ");
-        int pcId = sc.nextInt();
-
-        System.out.print("Enter Hours: ");
-        int hours = sc.nextInt();
-        
-        BookingManagement booking = new BookingManagement();
-
-        booking.setBookingDetails(bookingId, customerId, pcId, hours);
-        System.out.println("Booking created successfully for Booking ID: " + bookingId);
-        bookings[count] = booking;
-        count++;
     }
-    public void searchBooking() {
-        Scanner sc = new Scanner(System.in);
-        System.out.print("Enter Booking ID to search: ");
-        int bookingId = sc.nextInt();
 
-        boolean found = false;
-
+    // Linear Search by booking ID.
+    public BookingManagement searchBooking(int id) {
         for (int i = 0; i < count; i++) {
-            if (bookings[i].bookingId == bookingId) {
-                System.out.println("Booking found:");
-                System.out.println("Booking ID: " + bookings[i].bookingId);
-                System.out.println("Customer ID: " + bookings[i].customerId);
-                System.out.println("PC ID: " + bookings[i].pcId);
-                System.out.println("Hours: " + bookings[i].hours);
-                found = true;
-                break;
-            }
+            if (bookings[i].bookingId == id) return bookings[i];
         }
-        if (!found) {
-            System.out.println("Booking not found.");
-        }
+        return null;
     }
-    public void displayBookings() {
-        System.out.println("Booking List:");
-        for (int i = 0; i < count; i++) {
-            System.out.println("Booking ID: " + bookings[i].bookingId);
-            System.out.println("Customer ID: " + bookings[i].customerId);
-            System.out.println("PC ID: " + bookings[i].pcId);
-            System.out.println("Hours: " + bookings[i].hours);
-        }
+
+    public BookingManagement[] displayBookings() {
+        BookingManagement[] result = new BookingManagement[count];
+        for (int i = 0; i < count; i++) result[i] = bookings[i];
+        return result;
     }
+
+    public int getBookingId() { return bookingId; }
+    public int getCustomerId() { return customerId; }
+    public int getPcId() { return pcId; }
+    public int getHours() { return hours; }
+    public boolean isStatus() { return status; }
+    public int getCount() { return count; }
 }

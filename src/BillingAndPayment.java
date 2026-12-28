@@ -1,53 +1,52 @@
 package src;
-import java.util.Scanner;
-public class BillingAndPayment {
-        int billingId;
-        int customerId;
-        double hourlyRate;
-        double hour;
-        double totalAmount;
-        BillingAndPayment[] bills = new BillingAndPayment[10];
-        int count = 0;
 
-    public void Receipt(int billingId, int customerId, double hourlyRate, double hour, double totalAmount) {
+import com.cafegaming.backend.model.Payment;
+
+public class BillingAndPayment {
+
+    int billingId;
+    int customerId;
+    double hourlyRate;
+    double hour;
+    double totalAmount;
+    long sessionId;
+    String paymentMethod;
+    String paymentStatus;
+
+    int count = 0;
+    BillingAndPayment[] bills = new BillingAndPayment[1000];
+
+    public void Receipt(int billingId, int customerId, double hourlyRate,
+                        double hour, double totalAmount) {
         this.billingId = billingId;
         this.customerId = customerId;
         this.hourlyRate = hourlyRate;
         this.hour = hour;
         this.totalAmount = totalAmount;
     }
-    public void processBillingAndPayment() {
-        if (count >= bills.length) {
-            System.out.println("Maximum billing records reached. Cannot process more.");
-            return;
+
+    // Copy database payments into the DSA array.
+    public void loadPayments(Payment[] records) {
+        count = 0;
+        if (records == null) return;
+
+        for (int i = 0; i < records.length && count < bills.length; i++) {
+            Payment payment = records[i];
+            if (payment == null || payment.getPaymentId() == null
+                    || payment.getSessionId() == null || payment.getAmount() == null) continue;
+
+            BillingAndPayment bill = new BillingAndPayment();
+            bill.billingId = payment.getPaymentId().intValue();
+            bill.sessionId = payment.getSessionId();
+            bill.totalAmount = payment.getAmount();
+            bill.paymentMethod = payment.getPaymentMethod();
+            bill.paymentStatus = payment.getPaymentStatus();
+            bills[count] = bill;
+            count++;
         }
-        Scanner sc = new Scanner(System.in);
-        System.out.print("Enter Billing ID: ");
-        int billingId = sc.nextInt();
-
-        System.out.print("Enter Customer ID: ");
-        int customerId = sc.nextInt();
-
-        System.out.print("Enter Hourly Rate: ");
-        double  hourlyRate = sc.nextDouble();
-
-        System.out.print("Enter Hours Used: ");
-        double hour = sc.nextDouble();
-        double totalAmount = hourlyRate * hour;
-        System.out.println("Total Amount to be Paid: " + totalAmount);
-
-        BillingAndPayment receipt = new BillingAndPayment();
-        bills[count] = receipt;
-        count++;
-
-        receipt.Receipt(billingId, customerId, hourlyRate, hour, totalAmount);
-        System.out.println("Payment processed successfully for Billing ID: " + billingId );
-        System.out.println("customerId: " + customerId );
-        System.out.println("Hourly Rate: " + hourlyRate );
-        System.out.println("Hours Used: " + hour );
-        System.out.println("Total Amount: " + totalAmount );    
-        System.out.println("Total Billing Records: " + count);
     }
+
+    // Bubble Sort by total amount.
     public void sortBillsByTotalAmount() {
         for (int i = 0; i < count - 1; i++) {
             for (int j = 0; j < count - i - 1; j++) {
@@ -58,51 +57,29 @@ public class BillingAndPayment {
                 }
             }
         }
-        System.out.println("Bills sorted by Total Amount:");
-        for (int i = 0; i < count; i++) {
-            System.out.println("Billing ID: " + bills[i].billingId + ", Customer ID: " + bills[i].customerId + ", Total Amount: " + bills[i].totalAmount);
-        }
     }
-    public void deleteBillById() {
-        Scanner sc = new Scanner(System.in);
-        System.out.print("Enter Billing ID to delete: ");
-        int billingId = sc.nextInt();
-        int index = -1;
+
+    // Linear Search by payment ID.
+    public BillingAndPayment searchPayment(int id) {
         for (int i = 0; i < count; i++) {
-            if (bills[i].billingId == billingId) {
-                index = i;
-                break;
-            }
+            if (bills[i].billingId == id) return bills[i];
         }
-        if (index != -1) {
-            for (int i = index; i < count - 1; i++) {
-                bills[i] = bills[i + 1];
-            }
-            bills[count - 1] = null;
-            count--;
-            System.out.println("Bill with Billing ID: " + billingId + " has been deleted.");
-        } else {
-            System.out.println("Bill with Billing ID: " + billingId + " not found.");
-        }
+        return null;
     }
-    public void  displayPaymentStatus() {
-        Scanner sc = new Scanner(System.in);
-        System.out.print("Enter Billing ID to check payment status: ");
-        int billingId = sc.nextInt();
-        int index = -1;
-        for (int i = 0; i < count; i++) {
-            if (bills[i].billingId == billingId) {
-                index = i;
-                break;
-            }
-        }
-        if (index != -1) {
-            System.out.println("Payment Status for Billing ID: " + billingId);
-            System.out.println("Customer ID: " + bills[index].customerId);
-            System.out.println("Total Amount: " + bills[index].totalAmount);
-            System.out.println("Payment Status: Paid");
-        } else {
-            System.out.println("Bill with Billing ID: " + billingId + " not found.");
-        }
+
+    public BillingAndPayment[] displayBills() {
+        BillingAndPayment[] result = new BillingAndPayment[count];
+        for (int i = 0; i < count; i++) result[i] = bills[i];
+        return result;
     }
+
+    public int getBillingId() { return billingId; }
+    public int getCustomerId() { return customerId; }
+    public double getHourlyRate() { return hourlyRate; }
+    public double getHour() { return hour; }
+    public double getTotalAmount() { return totalAmount; }
+    public long getSessionId() { return sessionId; }
+    public String getPaymentMethod() { return paymentMethod; }
+    public String getPaymentStatus() { return paymentStatus; }
+    public int getCount() { return count; }
 }

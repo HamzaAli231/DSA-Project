@@ -1,130 +1,118 @@
 package src;
-import java.util.Scanner; 
+
+import com.cafegaming.backend.model.PC;
+import com.cafegaming.backend.model.GamingStation;
+
 public class PCManagement {
-    int count = 0;
-    String PCName;
-    int PCID;
-    String PCSpecs;
-    String PCType;
-    String PCStatus;
-    double HourlyRate;
-    PCManagement[] pcs = new PCManagement[1000];
 
-    public void setPCDetails(String PCName, int PCID, String PCSpecs, String PCType, String PCStatus, double HourlyRate) {
-        this.PCName = PCName;
-        this.PCID = PCID;
-        this.PCSpecs = PCSpecs;
-        this.PCType = PCType;
-        this.PCStatus = PCStatus;
-        this.HourlyRate = HourlyRate;
+    private String PCName;
+    private int PCID;
+    private String PCSpecs;
+    private String PCType;
+    private String PCStatus;
+    private double HourlyRate;
+
+    private int count = 0;
+    private final PCManagement[] pcs = new PCManagement[1000];
+
+    public void setPCDetails(String name, int id, String specs,
+                             String type, String status, double rate) {
+        PCName = name;
+        PCID = id;
+        PCSpecs = specs;
+        PCType = type;
+        PCStatus = status;
+        HourlyRate = rate;
     }
-    public void managePCs() {
-        Scanner sc = new Scanner(System.in);
-        int choice;
-        if (count >= pcs.length) {
-            System.out.println("Maximum PC records reached. Cannot add more.");
-            return;
-        }
-        do{
-            System.out.println("Customer Management:");
-            System.out.println("1. Add PC");
-            System.out.println("2. Search PC");
-            System.out.println("3. Display PCs");
-            System.out.println("4. Update PCs Status");
-            System.out.println("5. Return to Main Menu");
-            System.out.print("Enter your choice: ");
 
-            choice = sc.nextInt();
+    // Backend fetches records from Oracle and passes arrays here.
+    public void loadPCs(PC[] pcRecords, GamingStation[] stations) {
+        clearPCs();
+        if (pcRecords == null || stations == null) return;
 
-            if (choice == 1) {
-                addPC();
-            } else if (choice == 2) {
-                searchPC();
-            } else if (choice == 3) {
-                displayPCs();
-            } else if (choice == 4) {
-                updatePCStatus();
-            } else {
-                System.out.println("Invalid choice.");
-            }
-        }  while (choice != 5);
-    }
-    public void addPC() {
-        Scanner sc = new Scanner(System.in);
-        System.out.print("Enter PC Name: ");
-        String PCName = sc.nextLine();
-        System.out.print("Enter PC ID: ");
-        int PCID = sc.nextInt();
-        sc.nextLine();
-        System.out.print("Enter PC Specs: ");
-        String PCSpecs = sc.nextLine();
-        System.out.print("Enter PC Type: ");
-        String PCType = sc.nextLine();
-        System.out.print("Enter PC Status: ");
-        String PCStatus = sc.nextLine();
-        System.out.print("Enter Hourly Rate: ");
-        double HourlyRate = sc.nextDouble();
+        for (PC pc : pcRecords) {
+            if (pc == null || pc.getPcId() == null || pc.getStationId() == null) continue;
 
-        PCManagement newPC = new PCManagement();
-        newPC.setPCDetails(PCName, PCID, PCSpecs, PCType, PCStatus, HourlyRate);
-        pcs[count] = newPC;
-        count++;
-    }
-    public void searchPC() {
-        Scanner sc = new Scanner(System.in);
-        System.out.print("Enter PC ID to search: ");
-        int searchPCID = sc.nextInt();
-        boolean found = false;
-        for (int i = 0; i < count; i++) {
-            if (pcs[i].PCID == searchPCID) {
-                System.out.println("PC Found:");
-                System.out.println("PC Name: " + pcs[i].PCName);
-                System.out.println("PC ID: " + pcs[i].PCID);
-                System.out.println("PC Specs: " + pcs[i].PCSpecs);
-                System.out.println("PC Type: " + pcs[i].PCType);
-                System.out.println("PC Status: " + pcs[i].PCStatus);
-                System.out.println("Hourly Rate: " + pcs[i].HourlyRate);
-                found = true;
-                break;
+            for (GamingStation station : stations) {
+                if (station == null || station.getStationId() == null) continue;
+
+                if (station.getStationId().equals(pc.getStationId())) {
+                    if (count == pcs.length) return;
+
+                    PCManagement item = new PCManagement();
+                    String name = station.getStationType() + " #" + station.getStationNumber();
+                    String specs = value(pc.getProcessor()) + ", "
+                            + value(pc.getRam()) + ", " + value(pc.getGpu());
+                    double rate = station.getHourlyRate() == null ? 0 : station.getHourlyRate();
+
+                    item.setPCDetails(name, Math.toIntExact(pc.getPcId()), specs,
+                            station.getStationType(), station.getStationStatus(), rate);
+                    pcs[count++] = item;
+                    break;
+                }
             }
         }
-        if (!found) {
-            System.out.println("PC with ID " + searchPCID + " not found.");
-        }
     }
-    public void displayPCs() {
-        if (count == 0) {
-            System.out.println("No PCs available.");
-            return;
-        }
-        System.out.println("List of PCs:");
-        for (int i = 0; i < count; i++) {
-            System.out.println("PC Name: " + pcs[i].PCName);
-            System.out.println("PC ID: " + pcs[i].PCID);
-            System.out.println("PC Specs: " + pcs[i].PCSpecs);
-            System.out.println("PC Type: " + pcs[i].PCType);
-            System.out.println("PC Status: " + pcs[i].PCStatus);
-            System.out.println("Hourly Rate: " + pcs[i].HourlyRate);
-        }
+
+    // Add a PC record to the DSA array after the backend saves it to Oracle.
+    public boolean addPC(String name, int id, String specs,
+                         String type, String status, double rate) {
+        if (count == pcs.length || searchPC(id) != null) return false;
+        PCManagement item = new PCManagement();
+        item.setPCDetails(name, id, specs, type, status, rate);
+        pcs[count++] = item;
+        return true;
     }
-    public void updatePCStatus() {
-        Scanner sc = new Scanner(System.in);
-        System.out.print("Enter PC ID to update status: ");
-        int updatePCID = sc.nextInt();
-        boolean found = false;
+
+    // Linear Search by PC ID.
+    public PCManagement searchPC(int id) {
         for (int i = 0; i < count; i++) {
-            if (pcs[i].PCID == updatePCID) {
-                System.out.print("Enter new status for PC ID " + updatePCID + ": ");
-                sc.nextLine();
-                String newStatus = sc.nextLine();
-                pcs[i].PCStatus = newStatus;
-                System.out.println("PC status updated successfully.");
-                found = true;
-                break;
+            if (pcs[i].PCID == id) return pcs[i];
+        }
+        return null;
+    }
+
+    // Update the in-memory record after the backend updates Oracle.
+    public boolean updatePC(int id, String name, String specs,
+                            String type, String status, double rate) {
+        PCManagement item = searchPC(id);
+        if (item == null) return false;
+        item.setPCDetails(name, id, specs, type, status, rate);
+        return true;
+    }
+
+    // Delete from array after the backend deletes the database record.
+    public boolean deletePC(int id) {
+        for (int i = 0; i < count; i++) {
+            if (pcs[i].PCID == id) {
+                for (int j = i; j < count - 1; j++) pcs[j] = pcs[j + 1];
+                pcs[--count] = null;
+                return true;
             }
         }
-        if (!found) {
-            System.out.println("PC with ID " + updatePCID + " not found.");
-        }
+        return false;
     }
+
+    public PCManagement[] displayPCs() {
+        PCManagement[] result = new PCManagement[count];
+        for (int i = 0; i < count; i++) result[i] = pcs[i];
+        return result;
+    }
+
+    public void clearPCs() {
+        for (int i = 0; i < count; i++) pcs[i] = null;
+        count = 0;
+    }
+
+    private String value(String text) {
+        return text == null ? "" : text;
+    }
+
+    public String getPCName() { return PCName; }
+    public int getPCID() { return PCID; }
+    public String getPCSpecs() { return PCSpecs; }
+    public String getPCType() { return PCType; }
+    public String getPCStatus() { return PCStatus; }
+    public double getHourlyRate() { return HourlyRate; }
+    public int getCount() { return count; }
 }
