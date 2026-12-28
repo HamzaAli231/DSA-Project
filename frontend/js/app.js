@@ -61,6 +61,7 @@
         <div class="lz-game-slide" style="background-image:url('https://cdn.akamai.steamstatic.com/steam/apps/1091500/library_hero.jpg')"></div>
         <div class="lz-game-slide" style="background-image:url('https://cdn.akamai.steamstatic.com/steam/apps/578080/library_hero.jpg')"></div>
         <div class="lz-game-slide" style="background-image:url('https://cdn.akamai.steamstatic.com/steam/apps/1245620/library_hero.jpg')"></div>
+        <div class="lz-game-slide" style="background-image:url('https://www.rockstargames.com/VI/_next/static/media/Jason_Lucia_Lock_And_Load_landscape.0l9s5w7ih9p~3.jpg')"></div>
 
         <div class="lz-copy">
           <div class="lz-kicker">LEVEL ZER0 / SYSTEM ACCESS</div>
@@ -73,6 +74,7 @@
           <div class="lz-game-tag" id="lzGameTag">OPEN WORLD · ACTION</div>
           <div class="lz-game-dots">
             <button class="lz-game-dot active" type="button"></button>
+            <button class="lz-game-dot" type="button"></button>
             <button class="lz-game-dot" type="button"></button>
             <button class="lz-game-dot" type="button"></button>
             <button class="lz-game-dot" type="button"></button>
@@ -119,7 +121,8 @@
       ['GRAND THEFT AUTO V', 'OPEN WORLD · ACTION'],
       ['CYBERPUNK 2077', 'SCI-FI RPG · OPEN WORLD'],
       ['PUBG: BATTLEGROUNDS', 'TACTICAL · BATTLE ROYALE'],
-      ['ELDEN RING', 'DARK FANTASY · ACTION RPG']
+      ['ELDEN RING', 'DARK FANTASY · ACTION RPG'],
+      ['GRAND THEFT AUTO VI', 'OPEN WORLD · ACTION'],
     ];
 
     let activeGame = 0;
