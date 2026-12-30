@@ -13,11 +13,11 @@ import com.cafegaming.backend.repository.StaffRepository;
 public class StaffService {
 
     private final StaffRepository repository;
-    private final BCryptPasswordEncoder passwordEncoder =
-            new BCryptPasswordEncoder();
+    private final BCryptPasswordEncoder passwordEncoder;
 
-    public StaffService(StaffRepository repository) {
+    public StaffService(StaffRepository repository, BCryptPasswordEncoder passwordEncoder) {
         this.repository = repository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public List<Staff> getAllStaff() {
@@ -47,8 +47,12 @@ public class StaffService {
     public int updateStaff(Long id, Staff staff) {
         getStaffById(id);
         validateStaffDetails(staff);
-
-        // Password changes will be handled separately.
+        repository.findByEmail(staff.getStaffEmail().trim()).ifPresent(existing -> {
+            if (!existing.getStaffId().equals(id)) {
+                throw new IllegalArgumentException("Email is already registered.");
+            }
+        });
+        staff.setStaffEmail(staff.getStaffEmail().trim());
         return repository.update(id, staff);
     }
 
@@ -65,13 +69,7 @@ public class StaffService {
         // Password is deliberately not included in the normal update query.
         String encodedPassword = existing.getStaffPassword();
 
-        return repositoryPasswordUpdate(id, encodedPassword);
-    }
-
-    private int repositoryPasswordUpdate(Long id, String encodedPassword) {
-        // This method requires a password-update repository method.
-        throw new UnsupportedOperationException(
-                "Add updatePassword to StaffRepository before using this operation.");
+        return repository.updatePassword(id, encodedPassword);
     }
 
     public int deleteStaff(Long id) {

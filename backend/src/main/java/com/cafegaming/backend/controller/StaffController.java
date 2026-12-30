@@ -96,6 +96,7 @@ public class StaffController {
         response.put("staffPhone", staff.getStaffPhone());
         response.put("staffStatus", staff.getStaffStatus());
         response.put("createdAt", staff.getCreatedAt());
+        response.put("lastLogin", staff.getLastLogin());
 
         return response;
     }

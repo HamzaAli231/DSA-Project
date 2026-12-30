@@ -3,7 +3,7 @@
   const content = $('#pageContent'), dialog = $('#recordDialog'), form = $('#recordForm');
   let currentPage = 'dashboard', editingId = null, currentRows = [], currentUser = null;
   let loginCarouselTimer = null;
-  const role = () => currentUser?.role || '';
+  const role = () => String(currentUser?.role || '').trim().toUpperCase();
 
   function buildLoginScreen() {
     if ($('#levelZeroLogin')) return;
@@ -348,10 +348,10 @@
       (user.name || user.email || 'U').charAt(0).toUpperCase();
 
     document.querySelectorAll('.admin-only').forEach(el => {
-      el.style.display = user.role === 'ADMIN' ? '' : 'none';
+      el.style.display = String(user.role || '').trim().toUpperCase() === 'ADMIN' ? '' : 'none';
     });
 
-    if (user.role === 'CUSTOMER') {
+    if (String(user.role || '').trim().toUpperCase() === 'CUSTOMER') {
       $('#mainNav').style.display = 'none';
     } else {
       $('#mainNav').style.display = '';
@@ -516,6 +516,31 @@
         <button class="button primary" data-action="refresh">↻ Refresh data</button>
       </div>
 
+      ${role() === 'ADMIN' ? `
+        <section class="panel" style="margin:16px 0;">
+          <div class="panel-head">
+            <h3>STAFF LOGIN ACTIVITY</h3>
+            <span class="status">DATABASE TRIGGER</span>
+          </div>
+          <p class="report-note">Staff login notifications are read from the STAFF table. The Oracle trigger updates LAST_LOGIN after a successful login.</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Staff ID</th><th>Staff Name</th><th>Status</th><th>Last Login</th></tr></thead>
+              <tbody>
+                ${(Array.isArray(results[7]?.value) ? results[7].value : []).map(staff => `
+                  <tr>
+                    <td>${esc(staff.staffId ?? '—')}</td>
+                    <td>${esc(staff.staffName ?? '—')}</td>
+                    <td><span class="status ${String(staff.staffStatus || '').toUpperCase() === 'LOGGED_IN' ? 'active' : ''}">${esc(staff.staffStatus || '—')}</span></td>
+                    <td>${esc(staff.lastLogin ? String(staff.lastLogin).replace('T', ' ') : 'No login recorded')}</td>
+                  </tr>
+                `).join('') || '<tr><td colspan="4">No staff records available.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ` : ''}
+
       <div class="stats-grid">
         ${visible.map((item, i) =>
           stat({
@@ -599,7 +624,8 @@
     const m = modules[page];
     const cols = [m.id, ...m.fields.map(f => f[0])].filter(k => k !== 'staffPassword');
     const isStaff = role() === 'STAFF';
-    const canEdit = page !== 'payments' || role() === 'ADMIN';
+    // Payments are view-only for both Admin and Staff.
+    const canEdit = page !== 'payments' && (page !== 'staff' || role() === 'ADMIN');
 
     content.innerHTML = `
       <div class="welcome-row">
@@ -609,7 +635,7 @@
           <p>Manage records connected to your Oracle database.</p>
         </div>
 
-        ${page === 'payments' && isStaff ? '' : `
+        ${page === 'payments' ? '' : `
           <button class="button primary" data-action="add">
             ＋ Add ${page === 'pcs' ? 'PC' : page === 'ps5' ? 'PS5' : page === 'queue' ? 'Queue entry' : page === 'stations' ? 'Station' : page === 'sessions' ? 'Session' : page === 'payments' ? 'Payment' : page === 'staff' ? 'Staff member' : 'Customer'}
           </button>
@@ -638,18 +664,21 @@
         </div>
       </section>
 
-      ${page === 'payments' && isStaff
-        ? '<p class="report-note">Staff can view payment records and record new payments. Editing and deletion are reserved for Admin.</p>'
+      ${page === 'payments'
+        ? '<p class="report-note">Payments are view-only. Payments will be generated automatically when a session is completed.</p>'
         : ''}
     `;
 
+    $('#tableSearch').placeholder = `Search by ${m.id} (primary key)...`;
     $('#tableSearch').addEventListener('input', e => {
-      $('#tableBody').innerHTML = rowsHtml(
-        rows.filter(r => JSON.stringify(r).toLowerCase().includes(e.target.value.toLowerCase())),
-        cols,
-        m,
-        canEdit
-      );
+      const query = e.target.value.trim();
+      // Every module searches ONLY its own primary key. Use exact equality
+      // so a search for ID 3 returns only record 3, never a matching FK.
+      const filteredRows = query === ''
+        ? rows
+        : rows.filter(r => String(r[m.id] ?? '').trim() === query);
+
+      $('#tableBody').innerHTML = rowsHtml(filteredRows, cols, m, canEdit);
     });
   }
 

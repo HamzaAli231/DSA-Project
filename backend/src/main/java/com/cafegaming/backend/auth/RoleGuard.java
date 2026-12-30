@@ -16,7 +16,10 @@ public class RoleGuard {
             throw new SecurityException("Login required. Send Authorization: Bearer <token>.");
         AuthSessionStore.Principal principal = sessions.find(header.substring(7));
         if (principal == null) throw new SecurityException("Session expired or invalid. Please log in again.");
-        for (String role : allowedRoles) if (role.equals(principal.role())) return principal;
+        String actualRole = principal.role() == null ? "" : principal.role().trim();
+        for (String role : allowedRoles) {
+            if (role != null && role.trim().equalsIgnoreCase(actualRole)) return principal;
+        }
         throw new SecurityException("You do not have permission to perform this action.");
     }
 }

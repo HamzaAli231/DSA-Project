@@ -45,6 +45,15 @@ public class WaitingQueueController {
                 .body("Customer added to waiting queue successfully.");
     }
 
+
+    @PutMapping("/{id}")
+    public ResponseEntity<String> updateQueueEntry(
+            @PathVariable Long id,
+            @RequestBody WaitingQueue queue) {
+        service.updateQueueEntry(id, queue);
+        return ResponseEntity.ok("Queue entry updated successfully.");
+    }
+
     @PatchMapping("/{id}/status")
     public ResponseEntity<String> updateQueueStatus(
             @PathVariable Long id,

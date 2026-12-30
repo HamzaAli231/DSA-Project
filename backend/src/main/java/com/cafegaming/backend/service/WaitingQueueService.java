@@ -57,6 +57,26 @@ public class WaitingQueueService {
         return repository.save(queue);
     }
 
+
+    public int updateQueueEntry(Long id, WaitingQueue queue) {
+        getQueueEntryById(id);
+
+        if (queue == null || queue.getCustomerId() == null ||
+                queue.getQueuePosition() == null || queue.getQueuePosition() <= 0) {
+            throw new IllegalArgumentException(
+                    "Customer ID and a positive queue position are required.");
+        }
+
+        validateStationType(queue.getStationType());
+        validateQueueStatus(queue.getQueueStatus());
+
+        customerRepository.findById(queue.getCustomerId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Customer does not exist."));
+
+        return repository.update(id, queue);
+    }
+
     public int updateQueueStatus(Long id, String status) {
         getQueueEntryById(id);
         validateQueueStatus(status);

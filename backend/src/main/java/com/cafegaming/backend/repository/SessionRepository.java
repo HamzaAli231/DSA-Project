@@ -26,6 +26,9 @@ public class SessionRepository {
         session.setCustomerId(rs.getLong("CUSTOMER_ID"));
         session.setStaffId(rs.getLong("STAFF_ID"));
 
+        long stationId = rs.getLong("STATION_ID");
+        session.setStationId(rs.wasNull() ? null : stationId);
+
         Timestamp start = rs.getTimestamp("START_TIME");
         if (start != null) {
             session.setStartTime(start.toLocalDateTime());
@@ -91,16 +94,16 @@ public class SessionRepository {
         );
     }
 
-    public int completeSession(Long id) {
+    public int completeSession(Long id, java.time.LocalDateTime endTime) {
         String sql = """
                 UPDATE SESSIONS
-                SET END_TIME = CURRENT_TIMESTAMP,
+                SET END_TIME = ?,
                     SESSION_STATUS = 'COMPLETED'
                 WHERE SESSION_ID = ?
-                AND SESSION_STATUS = 'ACTIVE'
+                AND UPPER(TRIM(SESSION_STATUS)) = 'ACTIVE'
                 """;
 
-        return jdbcTemplate.update(sql, id);
+        return jdbcTemplate.update(sql, java.sql.Timestamp.valueOf(endTime), id);
     }
 
     public int updateStatus(Long id, String status) {

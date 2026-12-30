@@ -3,9 +3,11 @@ package src;
 import com.cafegaming.backend.model.Customer;
 
 public class CostumerManagement {
+
     String CostumerName;
     int CostumerID;
     String CostumerPhone;
+
     int count = 0;
     CostumerManagement[] customers = new CostumerManagement[1000];
 
@@ -14,12 +16,16 @@ public class CostumerManagement {
         CostumerID = id;
         CostumerPhone = phone;
     }
+
+    // Copy database records into the DSA array.
     public void loadCustomers(Customer[] records) {
         count = 0;
         if (records == null) return;
+
         for (int i = 0; i < records.length && count < customers.length; i++) {
             Customer record = records[i];
             if (record == null || record.getCustomerId() == null) continue;
+
             CostumerManagement customer = new CostumerManagement();
             customer.setCostumerManagement(
                 record.getCustomerName(),
@@ -31,6 +37,8 @@ public class CostumerManagement {
         }
         sortCustomersByID();
     }
+
+    // Bubble Sort: arrange customers by ID.
     public void sortCustomersByID() {
         for (int i = 0; i < count - 1; i++) {
             for (int j = 0; j < count - i - 1; j++) {
@@ -42,6 +50,8 @@ public class CostumerManagement {
             }
         }
     }
+
+    // Binary Search: array must be sorted first.
     public CostumerManagement searchCustomers(int id) {
         int start = 0;
         int end = count - 1;
@@ -54,11 +64,13 @@ public class CostumerManagement {
         }
         return null;
     }
+
     public CostumerManagement[] DisplayCustumers() {
         CostumerManagement[] result = new CostumerManagement[count];
         for (int i = 0; i < count; i++) result[i] = customers[i];
         return result;
     }
+
     public String getCostumerName() { return CostumerName; }
     public int getCostumerID() { return CostumerID; }
     public String getCostumerPhone() { return CostumerPhone; }

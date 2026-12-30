@@ -11,6 +11,7 @@ public class Staff {
     private String staffRole;
     private String staffPhone;
     private LocalDateTime createdAt;
+    private LocalDateTime lastLogin;
     private String staffStatus;
 
     public Staff() {}
@@ -35,6 +36,9 @@ public class Staff {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public LocalDateTime getLastLogin() { return lastLogin; }
+    public void setLastLogin(LocalDateTime lastLogin) { this.lastLogin = lastLogin; }
 
     public String getStaffStatus() { return staffStatus; }
     public void setStaffStatus(String staffStatus) { this.staffStatus = staffStatus; }

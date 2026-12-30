@@ -1,6 +1,7 @@
 package com.cafegaming.backend.auth;
 
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import com.cafegaming.backend.model.Staff;
 import com.cafegaming.backend.model.Customer;
@@ -13,14 +14,17 @@ public class AuthService {
     private final StaffRepository staffRepository;
     private final CustomerRepository customerRepository;
     private final AuthSessionStore sessions;
+    private final BCryptPasswordEncoder passwordEncoder;
 
     public AuthService(StaffRepository staffRepository,
                        CustomerRepository customerRepository,
-                       AuthSessionStore sessions) {
+                       AuthSessionStore sessions,
+                       BCryptPasswordEncoder passwordEncoder) {
 
         this.staffRepository = staffRepository;
         this.customerRepository = customerRepository;
         this.sessions = sessions;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public AuthResult login(AuthRequest request) {
@@ -39,10 +43,21 @@ public class AuthService {
 
         if (staff != null
                 && staff.getStaffPassword() != null
-                && password.equals(staff.getStaffPassword())
-                && "ACTIVE".equalsIgnoreCase(staff.getStaffStatus())) {
+                && passwordMatches(password, staff.getStaffPassword())
+                && ("ACTIVE".equalsIgnoreCase(staff.getStaffStatus())
+                    || "LOGGED_IN".equalsIgnoreCase(staff.getStaffStatus()))) {
 
-            String role = staff.getStaffRole().toUpperCase();
+            // Update only after the password has been verified. The Oracle
+            // trigger records LAST_LOGIN when STAFF_STATUS is updated.
+            int updated = staffRepository.markLoggedIn(staff.getStaffId());
+            if (updated != 1) {
+                throw new IllegalStateException("Could not update staff login status.");
+            }
+
+            String lastLogin = staffRepository.findLastLogin(staff.getStaffId());
+            String role = staff.getStaffRole() == null
+                    ? "STAFF"
+                    : staff.getStaffRole().trim().toUpperCase();
 
             String token = sessions.create(
                     role, staff.getStaffId(), staff.getStaffName());
@@ -52,7 +67,8 @@ public class AuthService {
                     role,
                     staff.getStaffId(),
                     staff.getStaffName(),
-                    staff.getStaffEmail());
+                    staff.getStaffEmail(),
+                    lastLogin);
         }
 
         // CUSTOMER LOGIN
@@ -76,7 +92,8 @@ public class AuthService {
                         "CUSTOMER",
                         customer.getCustomerId(),
                         customer.getCustomerName(),
-                        customer.getCustomerEmail());
+                        customer.getCustomerEmail(),
+                        null);
             }
         }
 
@@ -124,6 +141,15 @@ public class AuthService {
                 customer, request.getPassword());
     }
 
+    private boolean passwordMatches(String raw, String stored) {
+        if (raw == null || stored == null) return false;
+        // Support BCrypt accounts created by StaffService and legacy plaintext rows.
+        if (stored.startsWith("$2a$") || stored.startsWith("$2b$") || stored.startsWith("$2y$")) {
+            return passwordEncoder.matches(raw, stored);
+        }
+        return raw.equals(stored);
+    }
+
     private boolean blank(String value) {
         return value == null || value.isBlank();
     }
@@ -133,6 +159,7 @@ public class AuthService {
             String role,
             Long userId,
             String name,
-            String email) {
+            String email,
+            String lastLogin) {
     }
 }

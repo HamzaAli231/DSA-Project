@@ -36,6 +36,11 @@ public class StaffRepository {
             staff.setCreatedAt(createdAt.toLocalDateTime());
         }
 
+        Timestamp lastLogin = rs.getTimestamp("LAST_LOGIN");
+        if (lastLogin != null) {
+            staff.setLastLogin(lastLogin.toLocalDateTime());
+        }
+
         return staff;
     };
 
@@ -62,6 +67,17 @@ public class StaffRepository {
         );
 
         return result.stream().findFirst();
+    }
+
+    // Called after successful authentication. The STAFF trigger updates LAST_LOGIN.
+    public int markLoggedIn(Long staffId) {
+        String sql = "UPDATE STAFF SET STAFF_STATUS = 'LOGGED_IN' WHERE STAFF_ID = ?";
+        return jdbcTemplate.update(sql, staffId);
+    }
+
+    public String findLastLogin(Long staffId) {
+        String sql = "SELECT TO_CHAR(LAST_LOGIN, 'DD-MON-YYYY HH:MI:SS AM') FROM STAFF WHERE STAFF_ID = ?";
+        return jdbcTemplate.queryForObject(sql, String.class, staffId);
     }
 
     public int save(Staff staff) {
@@ -94,6 +110,13 @@ public class StaffRepository {
             staff.getStaffPhone(),
             staff.getStaffStatus(),
             staffId
+        );
+    }
+
+    public int updatePassword(Long staffId, String encodedPassword) {
+        return jdbcTemplate.update(
+            "UPDATE STAFF SET STAFF_PASSWORD = ? WHERE STAFF_ID = ?",
+            encodedPassword, staffId
         );
     }
 

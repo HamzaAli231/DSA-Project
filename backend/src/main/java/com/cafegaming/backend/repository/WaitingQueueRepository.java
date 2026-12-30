@@ -76,6 +76,21 @@ public class WaitingQueueRepository {
         );
     }
 
+
+    public int update(Long id, WaitingQueue queue) {
+        String sql = "UPDATE WAITING_QUEUE SET CUSTOMER_ID = ?, STATION_TYPE = ?, " +
+            "QUEUE_POSITION = ?, QUEUE_STATUS = ? WHERE QUEUE_ID = ?";
+
+        return jdbcTemplate.update(
+            sql,
+            queue.getCustomerId(),
+            queue.getStationType(),
+            queue.getQueuePosition(),
+            queue.getQueueStatus(),
+            id
+        );
+    }
+
     public int updateStatus(Long id, String status) {
         return jdbcTemplate.update(
             "UPDATE WAITING_QUEUE SET QUEUE_STATUS = ? WHERE QUEUE_ID = ?",

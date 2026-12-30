@@ -72,6 +72,7 @@ public class PaymentController {
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deletePayment(
             @PathVariable Long id) {
+        roleGuard.require("ADMIN");
         service.deletePayment(id);
         return ResponseEntity.ok("Payment deleted successfully.");
     }
